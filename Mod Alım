@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mersin RP - Mod Başvuru</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #0d0d0d;
+            color: #00ff66;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: -1;
+        }
+
+        .container {
+            background-color: #121212;
+            border: 2px solid #ff5500;
+            box-shadow: 0 0 20px #ff5500;
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 4px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #ff5500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #ff5500;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ff5500;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            color: #00ff66;
+            font-size: 1rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            outline: none;
+            border-color: #00ff66;
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+        }
+
+        textarea {
+            resize: vertical;
+            height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: transparent;
+            border: 2px solid #00ff66;
+            color: #00ff66;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+        }
+
+        button:hover {
+            background-color: #00ff66;
+            color: #000;
+            box-shadow: 0 0 20px #00ff66;
+            font-weight: 900;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>MERSIN RP // STAFF APPLICATION</h2>
+    <div class="subtitle">MOD LİDERİ UTKU DENETİMİNDE</div>
+
+    <form id="applyForm">
+        <div class="form-group">
+            <label>1. İsim / Yaş:</label>
+            <input type="text" id="nameAge" required placeholder="Örn: Ahmet / 17">
+        </div>
+
+        <div class="form-group">
+            <label>2. Roblox Kullanıcı Adınız:</label>
+            <input type="text" id="robloxUser" required placeholder="Roblox username">
+        </div>
+
+        <div class="form-group">
+            <label>3. Günlük Aktiflik Süreniz (Kaç Saat):</label>
+            <input type="text" id="activity" required placeholder="Örn: 4-5 Saat">
+        </div>
+
+        <div class="form-group">
+            <label>4. Daha Önce Nerede Yetkililik Yaptınız?:</label>
+            <textarea id="experience" required placeholder="Sunucu isimleri ve rolleriniz..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>5. VDM ve RDM Nedir? Kısaca Açıklayınız:</label>
+            <textarea id="rules" required placeholder="Terimlerin anlamları..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>6. Oyunda Kural Çiğneyen Yakın Bir Arkadaşınız Olursa Ne Yaparsınız?:</label>
+            <textarea id="scenario" required placeholder="Nasıl bir yol izlersiniz?"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>7. Neden Seni Yetkili Ekibine Almalıyız?:</label>
+            <textarea id="whyYou" required placeholder="Seni öne çıkaran özellikler..."></textarea>
+        </div>
+
+        <button type="submit">BAŞVURUYU GÖNDER</button>
+        <div id="statusMessage" class="status"></div>
+    </form>
+</div>
+
+<script>
+    // Tarayıcı hafızasında kayıtlı webhook var mı bak, yoksa kullanıcıdan iste
+    let webhookURL = localStorage.getItem('mersin_rp_webhook');
+    
+    if (!webhookURL || !webhookURL.startsWith('https://')) {
+        webhookURL = prompt("Lütfen Discord Webhook URL'nizi buraya yapıştırın:\n(Bu işlem sadece ilk açılışta bir kez istenir)");
+        if (webhookURL) {
+            localStorage.setItem('mersin_rp_webhook', webhookURL.trim());
+        }
+    }
+
+    document.getElementById('applyForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const currentWebhook = localStorage.getItem('mersin_rp_webhook');
+        const statusMsg = document.getElementById('statusMessage');
+        
+        if(!currentWebhook || !currentWebhook.startsWith('https://')) {
+            statusMsg.style.display = "block";
+            statusMsg.style.color = "#ff3333";
+            statusMsg.innerText = "HATA: Geçerli bir Discord Webhook URL girilmedi! Sayfayı yenileyip tekrar girin.";
+            return;
+        }
+
+        const nameAge = document.getElementById('nameAge').value;
+        const robloxUser = document.getElementById('robloxUser').value;
+        const activity = document.getElementById('activity').value;
+        const experience = document.getElementById('experience').value;
+        const rules = document.getElementById('rules').value;
+        const scenario = document.getElementById('scenario').value;
+        const whyYou = document.getElementById('whyYou').value;
+
+        const embedData = {
+            content: "<@690277215719784458> **Yeni bir moderatör başvurusu geldi!**",
+            embeds: [{
+                title: "🍊 MERSİN RP - YENİ BAŞVURU 🍊",
+                color: 16733696, 
+                fields: [
+                    { name: "👤 İsim / Yaş", value: nameAge, inline: true },
+                    { name: "🎮 Roblox Kullanıcı Adı", value: robloxUser, inline: true },
+                    { name: "⏱️ Günlük Aktiflik", value: activity, inline: true },
+                    { name: "📂 Geçmiş Deneyimler", value: experience },
+                    { name: "📚 VDM / RDM Bilgisi", value: rules },
+                    { name: "⚖️ İnisiyatif / Arkadaş Senaryosu", value: scenario },
+                    { name: "❓ Neden Almalıyız?", value: whyYou }
+                ],
+                footer: { text: "Mersin RP Başvuru Sistemi" },
+                timestamp: new Date()
+            }]
+        };
+
+        fetch(currentWebhook, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(embedData)
+        })
+        .then(response => {
+            if (response.ok) {
+                statusMsg.style.display = "block";
+                statusMsg.style.color = "#00ff66";
+                statusMsg.innerText = "BAŞVURU BAŞARIYLA UTKU'YA İLETİLDİ!";
+                document.getElementById('applyForm').reset();
+            } else {
+                throw new Error();
+            }
+        })
+        .catch(error => {
+            statusMsg.style.display = "block";
+            statusMsg.style.color = "#ff3333";
+            statusMsg.innerText = "Bir hata oluştu. Girdiğiniz Webhook linkinin doğruluğunu kontrol edin.";
+        });
+    });
+</script>
+
+</body>
+</html>
